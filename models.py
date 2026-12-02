@@ -4,14 +4,25 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from config import RANDOM_STATE
 
 
-def fit_anomaly(X_train, X_test):
-    """Isolation forest -> continuous anomaly score (higher = more anomalous)."""
+def fit_anomaly(X_train, y_train, X_test):
+    """Isolation forest -> continuous anomaly score (higher = more anomalous).
+
+    Train scores are out-of-fold, so no row is scored by a model fit on it.
+    Labels are used only to stratify the folds, never to fit the forest.
+    """
+    cv = StratifiedKFold(5, shuffle=True, random_state=RANDOM_STATE)
+    train = np.zeros(len(X_train))
+    for tr, va in cv.split(X_train, y_train):
+        iso = IsolationForest(
+            n_estimators=200, contamination="auto",
+            random_state=RANDOM_STATE, n_jobs=-1
+        ).fit(X_train.iloc[tr])
+        train[va] = -iso.score_samples(X_train.iloc[va])
+
     iso = IsolationForest(
         n_estimators=200, contamination="auto",
         random_state=RANDOM_STATE, n_jobs=-1
     ).fit(X_train)
-
-    train = -iso.score_samples(X_train)
     test = -iso.score_samples(X_test)
     return train, test, iso
 
