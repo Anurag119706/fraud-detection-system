@@ -4,7 +4,7 @@ from config import TXN_FILE, FRAUD_FILE, TARGET, TEST_SIZE, RANDOM_STATE
 
 
 def load_and_label() -> pd.DataFrame:
-    """Reconstruct a single labeled set from seperate files."""
+    """Reconstruct a single labeled set from separate files."""
     txns = pd.read_csv(TXN_FILE)
     fraud = pd.read_csv(FRAUD_FILE)
 
@@ -15,7 +15,7 @@ def load_and_label() -> pd.DataFrame:
     df = df.drop_duplicates(subset=[c for c in df.columns if c != TARGET])
 
     print(f"Loaded {len(df):,} rows | fraud={df[TARGET].sum():,} "
-          f"({df[TARGET].mean():4%})")
+          f"({df[TARGET].mean():.4%})")
     return df
 
 

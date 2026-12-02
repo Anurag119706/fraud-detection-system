@@ -8,7 +8,7 @@ from config import THRESHOLD_GRID
 
 
 def tune_threshold(y_true, proba):
-    """Pick threshold maximizing F1 on out-on-fold probabilities."""
+    """Pick threshold maximizing F1 on out-of-fold probabilities."""
     best = max(
         THRESHOLD_GRID,
         key = lambda t: f1_score(y_true, (proba >= t).astype(int), zero_division=0)
